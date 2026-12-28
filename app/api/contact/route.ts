@@ -1,16 +1,14 @@
 import { NextResponse } from 'next/server';
-import { createRateLimiter, sanitize, validateEmail, validateWhatsApp } from '../../../lib/api-utils';
+import { createRateLimiter, getClientIp, readJsonBody, sanitize, validateEmail, validateWhatsApp } from '../../../lib/api-utils';
 
 const RATE_LIMIT_MAX = 5;
 const RATE_LIMIT_WINDOW = 60 * 1000;
 const checkRateLimit = createRateLimiter(RATE_LIMIT_MAX, RATE_LIMIT_WINDOW);
+const MAX_BODY_BYTES = 10 * 1024;
 
 export async function POST(request: Request) {
     try {
-        const forwarded = request.headers.get('x-forwarded-for');
-        const ip = forwarded?.split(',')[0]?.trim() || 'unknown';
-
-        const rl = checkRateLimit(ip);
+        const rl = checkRateLimit(getClientIp(request));
         if (rl.limited) {
             return NextResponse.json(
                 { error: 'Muitas requisições. Tente novamente em instantes.' },
@@ -18,7 +16,9 @@ export async function POST(request: Request) {
             );
         }
 
-        const data = await request.json();
+        const body = await readJsonBody(request, MAX_BODY_BYTES);
+        if (!body.ok) return NextResponse.json({ error: body.error }, { status: body.status });
+        const data = body.data;
 
         // Validate required fields
         const name = typeof data.name === 'string' ? sanitize(data.name) : '';

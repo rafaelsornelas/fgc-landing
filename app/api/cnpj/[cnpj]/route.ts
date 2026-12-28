@@ -1,4 +1,9 @@
 import { NextResponse } from 'next/server';
+import { createRateLimiter, getClientIp } from '../../../../lib/api-utils';
+
+const RATE_LIMIT_MAX = 10;
+const RATE_LIMIT_WINDOW = 60 * 1000;
+const checkRateLimit = createRateLimiter(RATE_LIMIT_MAX, RATE_LIMIT_WINDOW);
 
 type CnpjData = {
   razao_social?: string;
@@ -35,12 +40,20 @@ async function fetchFromBrasilAPI(cnpj: string): Promise<CnpjData> {
   return response.json() as Promise<CnpjData>;
 }
 
-export async function GET(_request: Request, { params }: { params: Promise<{ cnpj: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ cnpj: string }> }) {
   const { cnpj } = await params;
   const digits = cnpj.replace(/\D/g, '');
 
   if (digits.length !== 14) {
     return NextResponse.json({ error: 'CNPJ deve ter 14 dígitos' }, { status: 400 });
+  }
+
+  const rl = checkRateLimit(getClientIp(request));
+  if (rl.limited) {
+    return NextResponse.json(
+      { error: 'Muitas consultas seguidas. Tente novamente em um minuto.' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfter ?? 60) } }
+    );
   }
 
   // Tenta Minha Receita primeiro, fallback para BrasilAPI
