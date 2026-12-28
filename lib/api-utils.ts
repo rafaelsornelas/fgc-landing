@@ -1,3 +1,5 @@
+import { isIP } from 'node:net';
+
 interface RateLimitEntry {
     count: number;
     resetAt: number;
@@ -42,6 +44,48 @@ export function createRateLimiter(
 
         return { limited: false };
     };
+}
+
+/**
+ * IP de quem está acessando, para contar as requisições de cada visitante.
+ *
+ * O Cloudflare informa o IP em `cf-connecting-ip`. Sem ele, vale o último endereço de
+ * `x-forwarded-for`, escrito pelo proxy mais próximo; os anteriores vêm de quem pediu.
+ */
+export function getClientIp(request: Request): string {
+    const candidates = [
+        request.headers.get('cf-connecting-ip'),
+        request.headers.get('x-forwarded-for')?.split(',').pop(),
+    ];
+    return candidates.map((value) => value?.trim() ?? '').find((value) => isIP(value)) ?? 'unknown';
+}
+
+type JsonBody =
+    | { ok: true; data: Record<string, unknown> }
+    | { ok: false; status: 400 | 413; error: string };
+
+/** Lê o corpo em JSON, guardando no máximo `maxBytes`. */
+export async function readJsonBody(request: Request, maxBytes: number): Promise<JsonBody> {
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    const reader = request.body?.getReader();
+    while (reader) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        // O excesso é descartado, mas lido até o fim: com o corpo pela metade, a conexão
+        // com o proxy ficaria presa e derrubaria a requisição seguinte.
+        if (size <= maxBytes) chunks.push(value);
+    }
+    if (size > maxBytes) return { ok: false, status: 413, error: 'Os dados enviados passam do tamanho permitido.' };
+
+    try {
+        const data: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        if (data && typeof data === 'object' && !Array.isArray(data)) return { ok: true, data: data as Record<string, unknown> };
+    } catch {
+        // não é JSON: responde como inválido
+    }
+    return { ok: false, status: 400, error: 'Dados inválidos' };
 }
 
 export function validateEmail(email: string): boolean {
