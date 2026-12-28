@@ -1,5 +1,3 @@
-import { isIP } from 'node:net';
-
 interface RateLimitEntry {
     count: number;
     resetAt: number;
@@ -49,15 +47,11 @@ export function createRateLimiter(
 /**
  * IP de quem está acessando, para contar as requisições de cada visitante.
  *
- * O Cloudflare informa o IP em `cf-connecting-ip`. Sem ele, vale o último endereço de
- * `x-forwarded-for`, escrito pelo proxy mais próximo; os anteriores vêm de quem pediu.
+ * Quem recebe a conexão (a Vercel) escreve o IP em `x-forwarded-for`, no lugar do valor que
+ * vier de fora. Se houver mais de um endereço, vale o último, do proxy mais próximo.
  */
 export function getClientIp(request: Request): string {
-    const candidates = [
-        request.headers.get('cf-connecting-ip'),
-        request.headers.get('x-forwarded-for')?.split(',').pop(),
-    ];
-    return candidates.map((value) => value?.trim() ?? '').find((value) => isIP(value)) ?? 'unknown';
+    return request.headers.get('x-forwarded-for')?.split(',').pop()?.trim() || 'unknown';
 }
 
 type JsonBody =
