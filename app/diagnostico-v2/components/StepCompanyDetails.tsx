@@ -89,6 +89,21 @@ export function StepCompanyDetails({
       </div>
 
       <div className="max-w-md mx-auto space-y-6">
+        {/* Nome da empresa */}
+        <div>
+          <label className="block text-xs font-medium uppercase tracking-wide mb-2" style={{ color: '#94a3b8' }}>Nome da Empresa</label>
+          <input
+            type="text"
+            value={contact.empresa}
+            onChange={(e) => onChange('empresa', e.target.value)}
+            placeholder="Nome da empresa"
+            className={inputClass}
+            style={inputStyle}
+            onFocus={(e) => { e.currentTarget.style.borderColor = 'rgba(245,158,11,0.5)'; e.currentTarget.style.background = 'rgba(245,158,11,0.04)'; }}
+            onBlur={(e) => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'; e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; }}
+          />
+        </div>
+
         {/* Cargo */}
         <div>
           <label className="block text-xs font-medium uppercase tracking-wide mb-2" style={{ color: '#94a3b8' }}>Seu Cargo</label>

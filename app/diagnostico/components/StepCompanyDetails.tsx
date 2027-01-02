@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { CheckCircle, Loader2, Target, User } from 'lucide-react';
+import { Building2, CheckCircle, Loader2, Target, User } from 'lucide-react';
 import type { DiagnosticoFormData, NotesMap } from '../types';
 import { StepNotes } from './StepNotes';
 
@@ -54,6 +54,17 @@ export function StepCompanyDetails({
       </div>
 
       <div className="max-w-md mx-auto space-y-5">
+        <div>
+          <label className="block text-sm text-slate-400 mb-2"><Building2 className="w-4 h-4 inline mr-1" />Nome da Empresa</label>
+          <input
+            type="text"
+            value={contact.empresa}
+            onChange={(event) => onChange('empresa', event.target.value)}
+            placeholder="Nome da empresa"
+            className="w-full bg-slate-800/60 border border-slate-700 text-white rounded-xl px-4 py-3 placeholder:text-slate-600 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/30"
+          />
+        </div>
+
         <div>
           <label className="block text-sm text-slate-400 mb-2"><User className="w-4 h-4 inline mr-1" />Seu Cargo</label>
           <input
