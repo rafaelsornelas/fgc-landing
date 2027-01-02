@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import { calculateDiagnosticoResults, getInterpretation, isSectorComplete, SECTORS } from './diagnostico-engine';
+import { readDraft } from '../../../lib/diagnostico-draft';
 import { clearHomeContact, readHomeContact } from '../../../lib/home-contact';
 import { validateEmail, validateWhatsApp } from '../../../lib/validation';
 import type { AnswersMap, DiagnosticoFormData, NotesMap } from '../types';
@@ -34,6 +35,14 @@ export function maskCNPJ(value: string): string {
   return `${digits.slice(0, 2)}.${digits.slice(2, 5)}.${digits.slice(5, 8)}/${digits.slice(8, 12)}-${digits.slice(12)}`;
 }
 
+type Draft = {
+  step: number;
+  contact: DiagnosticoFormData;
+  answers: AnswersMap;
+  notes: NotesMap;
+  cnpjData: Record<string, unknown> | null;
+};
+
 type UseDiagnosticoWizardParams = {
   step: number;
   setStep: Dispatch<SetStateAction<number>>;
@@ -42,6 +51,7 @@ type UseDiagnosticoWizardParams = {
 export function useDiagnosticoWizard({ step, setStep }: UseDiagnosticoWizardParams) {
   const [homeContact] = useState(readHomeContact);
   const hasPrefilledData = homeContact !== null;
+  const [draft] = useState(() => readDraft<Draft>(STORAGE_KEY));
 
   const [contact, setContact] = useState<DiagnosticoFormData>({ ...EMPTY_FORM, ...homeContact });
   const [cnpjData, setCnpjData] = useState<Record<string, unknown> | null>(null);
@@ -53,31 +63,21 @@ export function useDiagnosticoWizard({ step, setStep }: UseDiagnosticoWizardPara
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState('');
-  const [showResume, setShowResume] = useState(false);
+  const [showResume, setShowResume] = useState(draft !== null);
 
   useEffect(() => {
     if (hasPrefilledData && step === 0) setStep(1);
   }, [hasPrefilledData, setStep, step]);
 
   useEffect(() => {
-    try {
-      const saved = sessionStorage.getItem(STORAGE_KEY);
-      if (!saved) return;
-      const draft = JSON.parse(saved) as { step?: number; answers?: AnswersMap };
-      if ((draft.step || 0) > 0 || Object.keys(draft.answers || {}).length > 0) setShowResume(true);
-    } catch {
-      // Ignora indisponibilidade de sessionStorage e JSON inválido.
-    }
-  }, []);
-
-  useEffect(() => {
-    if (submitted) return;
+    // Com o aviso aberto, o rascunho é a única cópia das respostas: salvar agora gravaria a página vazia por cima.
+    if (submitted || showResume) return;
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ step, contact, answers, notes, cnpjData, savedAt: new Date().toISOString() }));
     } catch {
       // Ignora indisponibilidade de sessionStorage.
     }
-  }, [step, contact, answers, notes, cnpjData, submitted]);
+  }, [step, contact, answers, notes, cnpjData, submitted, showResume]);
 
   const results = useMemo(() => calculateDiagnosticoResults(answers), [answers]);
   const interpretation = useMemo(() => getInterpretation(results.iee), [results.iee]);
@@ -202,23 +202,14 @@ export function useDiagnosticoWizard({ step, setStep }: UseDiagnosticoWizardPara
   };
 
   const resumeDraft = () => {
-    try {
-      const saved = sessionStorage.getItem(STORAGE_KEY);
-      if (!saved) return;
-      const draft = JSON.parse(saved) as {
-        step?: number;
-        contact?: DiagnosticoFormData;
-        answers?: AnswersMap;
-        notes?: NotesMap;
-        cnpjData?: Record<string, unknown>;
-      };
-      if (draft.contact) setContact(draft.contact);
-      if (draft.answers) setAnswers(draft.answers);
-      if (draft.notes) setNotes(draft.notes);
-      if (draft.cnpjData) setCnpjData(draft.cnpjData);
-      if (typeof draft.step === 'number') setStep(draft.step);
-    } catch {
-      // Ignora indisponibilidade de sessionStorage e JSON inválido.
+    if (draft) {
+      // O contato da página inicial, quando existe, é o mais recente.
+      setContact({ ...draft.contact, ...homeContact });
+      setAnswers(draft.answers);
+      setNotes(draft.notes);
+      setCnpjData(draft.cnpjData);
+      // Rascunho parado nos resultados é envio que não se confirmou: volta ao último setor para enviar de novo.
+      setStep(Math.min(draft.step, SECTORS.length + 1));
     }
     setShowResume(false);
   };
