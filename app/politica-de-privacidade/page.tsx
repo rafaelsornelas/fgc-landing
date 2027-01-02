@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import CookiePreferencesButton from '@/components/fgc/CookiePreferencesButton';
 
 export const metadata: Metadata = {
     title: 'Política de Privacidade | FGC Expertise',
@@ -84,7 +85,10 @@ export default function PoliticaDePrivacidade() {
                         </table>
                     </div>
                     <p className="text-slate-600 mb-6 leading-relaxed">
-                        Você pode gerenciar suas preferências de cookies a qualquer momento através do banner de consentimento
+                        Você pode gerenciar suas preferências de cookies a qualquer momento através do{' '}
+                        <CookiePreferencesButton className="text-amber-700 hover:text-amber-800 underline underline-offset-2">
+                            banner de consentimento
+                        </CookiePreferencesButton>{' '}
                         exibido no site, ou configurando diretamente seu navegador.
                     </p>
 

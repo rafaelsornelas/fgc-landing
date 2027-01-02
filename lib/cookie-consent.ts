@@ -3,8 +3,9 @@ export const GA_ID = 'G-JCH294WZL4';
 export const CLARITY_ID = 'v4kbqjbrrx';
 
 const STORAGE_KEY = 'fgc-cookie-consent';
+const OPEN_EVENT = 'fgc-cookie-preferences';
 
-type CookieChoice = 'accepted' | 'declined';
+export type CookieChoice = 'accepted' | 'declined';
 
 export function getCookieChoice(): CookieChoice | null {
   try {
@@ -21,6 +22,17 @@ export function saveCookieChoice(choice: CookieChoice) {
     // Sem armazenamento, a escolha vale só até a página recarregar.
   }
   if (choice === 'declined') stopTracking();
+}
+
+/** Reabre o aviso de cookies, para quem quer mudar a escolha. */
+export function openCookiePreferences() {
+  window.dispatchEvent(new Event(OPEN_EVENT));
+}
+
+/** Chama `listener` a cada pedido para reabrir o aviso e devolve a função que para de ouvir. */
+export function onCookiePreferencesOpen(listener: () => void) {
+  window.addEventListener(OPEN_EVENT, listener);
+  return () => window.removeEventListener(OPEN_EVENT, listener);
 }
 
 /** Para o que já carregou nesta página e apaga os cookies gravados antes da escolha. */

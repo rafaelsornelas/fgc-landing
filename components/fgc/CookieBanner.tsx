@@ -1,20 +1,29 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Cookie, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { getCookieChoice, saveCookieChoice } from '@/lib/cookie-consent';
+import { getCookieChoice, onCookiePreferencesOpen, saveCookieChoice, type CookieChoice } from '@/lib/cookie-consent';
 
 export default function CookieBanner() {
     const [visible, setVisible] = useState(false);
+    const [currentChoice, setCurrentChoice] = useState<CookieChoice | null>(null);
+    const dialogRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         if (!getCookieChoice()) {
             // Show after a short delay so it doesn't compete with initial load
-            const timer = setTimeout(() => setVisible(true), 3000);
+            const timer = setTimeout(() => setVisible(!getCookieChoice()), 3000);
             return () => clearTimeout(timer);
         }
     }, []);
+
+    useEffect(() => onCookiePreferencesOpen(() => {
+        setCurrentChoice(getCookieChoice());
+        setVisible(true);
+        // Quem pediu para abrir vai direto ao aviso, também pelo teclado e no leitor de tela.
+        requestAnimationFrame(() => dialogRef.current?.focus({ preventScroll: true }));
+    }), []);
 
     const handleAccept = () => {
         saveCookieChoice('accepted');
@@ -30,13 +39,15 @@ export default function CookieBanner() {
         <AnimatePresence>
             {visible && (
                 <motion.div
+                    ref={dialogRef}
+                    tabIndex={-1}
                     initial={{ y: 100, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
                     exit={{ y: 100, opacity: 0 }}
                     transition={{ type: 'spring', stiffness: 300, damping: 30 }}
                     role="dialog"
                     aria-label="Configurações de cookies"
-                    className="fixed bottom-0 left-0 right-0 z-[60] p-4 md:p-6"
+                    className="fixed bottom-0 left-0 right-0 z-[60] p-4 md:p-6 outline-none"
                 >
                     <div className="max-w-4xl mx-auto bg-slate-900/95 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-6 shadow-2xl shadow-black/20">
                         <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
@@ -60,6 +71,11 @@ export default function CookieBanner() {
                                             Política de Privacidade
                                         </a>.
                                     </p>
+                                    {currentChoice && (
+                                        <p className="text-slate-300 text-xs mt-2">
+                                            Sua escolha atual: {currentChoice === 'accepted' ? 'cookies aceitos' : 'cookies recusados'}.
+                                        </p>
+                                    )}
                                 </div>
                             </div>
 
