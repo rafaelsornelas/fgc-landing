@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { motion, useInView } from 'framer-motion';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { saveHomeContact } from '@/lib/home-contact';
 import { ArrowRight, Sparkles, Loader2 } from 'lucide-react';
 
 function AnimatedCounter({ value, suffix }: { value: number; suffix: string }) {
@@ -80,13 +81,9 @@ export default function HeroSection() {
                     });
                 }
 
-                // Redireciona para o diagnóstico com os dados pré-preenchidos
-                const params = new URLSearchParams({
-                    name: formData.name,
-                    email: formData.email,
-                    whatsapp: formData.whatsapp,
-                });
-                router.push(`/diagnostico?${params.toString()}`);
+                // Segue para o diagnóstico, que já abre com esses dados preenchidos
+                saveHomeContact(formData);
+                router.push('/diagnostico');
             } else {
                 // A rota diz o que recusou (e-mail, telefone ou falha ao gravar). O aviso fica até a próxima tentativa.
                 const data = await response.json().catch(() => null);

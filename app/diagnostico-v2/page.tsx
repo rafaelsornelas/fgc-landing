@@ -1,8 +1,9 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, Loader2 } from 'lucide-react';
+import { useIsBrowser } from '@/lib/use-is-browser';
 import { DiagnosticoStepper } from './components/DiagnosticoStepper';
 import { DraftResumeDialog } from './components/DraftResumeDialog';
 import { ResultsView } from './components/ResultsView';
@@ -14,11 +15,11 @@ import { SECTORS } from './lib/diagnostico-engine-v2';
 import { maskCNPJ, maskWhatsApp, useDiagnosticoWizard } from './lib/useDiagnosticoWizard';
 
 export default function DiagnosticoV2PageWrapper() {
-  return (
-    <Suspense fallback={<div className="min-h-screen bg-gradient-to-br from-[#0a0e1a] via-[#111827] to-[#0a0e1a] flex items-center justify-center"><Loader2 className="w-8 h-8 text-amber-500 animate-spin" /></div>}>
-      <DiagnosticoV2Page />
-    </Suspense>
-  );
+  // O contato da página inicial e o rascunho ficam no navegador: o servidor só mostra o carregamento.
+  const isBrowser = useIsBrowser();
+  if (isBrowser) return <DiagnosticoV2Page />;
+
+  return <div className="min-h-screen bg-gradient-to-br from-[#0a0e1a] via-[#111827] to-[#0a0e1a] flex items-center justify-center"><Loader2 className="w-8 h-8 text-amber-500 animate-spin" /></div>;
 }
 
 function DiagnosticoV2Page() {

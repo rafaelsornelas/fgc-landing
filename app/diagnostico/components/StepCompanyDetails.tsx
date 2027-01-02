@@ -102,7 +102,7 @@ export function StepCompanyDetails({
           {cnpjError && <p className="text-red-400 text-xs mt-2">{cnpjError}</p>}
 
           {cnpj && (
-            <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="mt-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 space-y-1">
+            <motion.div data-clarity-mask="true" initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="mt-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 space-y-1">
               <div className="flex items-center gap-2 mb-2">
                 <CheckCircle className="w-4 h-4 text-emerald-400" />
                 <span className="text-sm font-semibold text-emerald-400">Empresa encontrada!</span>
