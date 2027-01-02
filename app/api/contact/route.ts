@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import PocketBase from 'pocketbase';
 import { createRateLimiter, getClientIp, readJsonBody, sanitize, validateEmail, validateWhatsApp } from '../../../lib/api-utils';
 
 const RATE_LIMIT_MAX = 5;
@@ -37,21 +38,20 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'WhatsApp inválido' }, { status: 400 });
         }
 
-        // Send only validated/sanitized data to webhook
-        const response = await fetch('https://n8n.rafaelornelas.cloud/webhook/contato-fgc', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                name,
-                email,
-                whatsapp,
-                origem: 'Landing Page FGC',
-                data: new Date().toISOString(),
-            }),
-        });
+        const pbUrl = process.env.POCKETBASE_URL;
+        if (!pbUrl) {
+            console.error('❌ POCKETBASE_URL não configurada');
+            return NextResponse.json({ error: 'Erro de configuração do servidor' }, { status: 500 });
+        }
 
-        if (!response.ok) {
-            console.error('Webhook error:', response.status);
+        // O contato vai para a mesma coleção do diagnóstico, que a FGC vê no sistema. A `versao`
+        // avisa que a pessoa ainda não respondeu: sem ela, o sistema contaria uma nota zero.
+        try {
+            const pb = new PocketBase(pbUrl);
+            await pb.collection('diagnosticos').create({ nome: name, email, whatsapp, versao: 'contato' });
+        } catch (pbError) {
+            console.error('❌ Erro ao salvar o contato no PocketBase:', pbError);
+            return NextResponse.json({ error: 'Erro ao enviar. Tente novamente.' }, { status: 500 });
         }
 
         return NextResponse.json({ success: true });

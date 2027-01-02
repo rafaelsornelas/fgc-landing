@@ -88,40 +88,6 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Erro ao salvar diagnóstico. Tente novamente.' }, { status: 500 });
         }
 
-        try {
-            const response = await fetch('https://n8n.rafaelornelas.cloud/webhook/contato-fgc', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    type: 'diagnostico',
-                    versao: 'v2',
-                    name,
-                    email,
-                    whatsapp,
-                    empresa,
-                    cargo,
-                    cnpj,
-                    colaboradores,
-                    faturamento,
-                    tempo_mercado,
-                    iee,
-                    nivel,
-                    setores_criticos,
-                    setores_fortes,
-                    detalhes,
-                    notas,
-                    origem: 'Diagnóstico Empresarial v2 - Landing Page FGC',
-                    data: new Date().toISOString(),
-                }),
-            });
-
-            if (!response.ok) {
-                console.error('Webhook error:', response.status);
-            }
-        } catch (webhookError) {
-            console.error('Erro no webhook:', webhookError);
-        }
-
         return NextResponse.json({ success: true });
     } catch (error) {
         console.error('Diagnostico v2 API error:', error);

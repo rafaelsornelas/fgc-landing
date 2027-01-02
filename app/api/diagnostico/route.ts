@@ -57,7 +57,7 @@ export async function POST(request: Request) {
         const tempo_mercado = typeof data.tempo_mercado === 'string' ? sanitize(data.tempo_mercado) : '';
         const cnpj_data = typeof data.cnpj_data === 'object' ? data.cnpj_data : null;
 
-        // 1. Save to PocketBase
+        // Save to PocketBase
         const pbUrl = process.env.POCKETBASE_URL;
         if (!pbUrl) {
             console.error('❌ POCKETBASE_URL não configurada');
@@ -89,40 +89,6 @@ export async function POST(request: Request) {
         } catch (pbError) {
             console.error('❌ Erro ao salvar no PocketBase:', pbError);
             return NextResponse.json({ error: 'Erro ao salvar diagnóstico. Tente novamente.' }, { status: 500 });
-        }
-
-        // 2. Send to n8n webhook (existing behavior)
-        try {
-            const response = await fetch('https://n8n.rafaelornelas.cloud/webhook/contato-fgc', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    type: 'diagnostico',
-                    name,
-                    email,
-                    whatsapp,
-                    empresa,
-                    cargo,
-                    cnpj,
-                    colaboradores,
-                    faturamento,
-                    tempo_mercado,
-                    iee,
-                    nivel,
-                    setores_criticos,
-                    setores_fortes,
-                    detalhes,
-                    notas,
-                    origem: 'Diagnóstico Empresarial - Landing Page FGC',
-                    data: new Date().toISOString(),
-                }),
-            });
-
-            if (!response.ok) {
-                console.error('Webhook error:', response.status);
-            }
-        } catch (webhookError) {
-            console.error('Erro no webhook:', webhookError);
         }
 
         return NextResponse.json({ success: true });

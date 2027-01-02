@@ -41,6 +41,7 @@ export default function HeroSection() {
     const router = useRouter();
     const [formData, setFormData] = useState({ name: '', email: '', whatsapp: '' });
     const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+    const [errorMessage, setErrorMessage] = useState('');
 
     const WEBHOOK_URL = '/api/contact';
 
@@ -87,12 +88,15 @@ export default function HeroSection() {
                 });
                 router.push(`/diagnostico?${params.toString()}`);
             } else {
-                throw new Error('Falha no envio');
+                // A rota diz o que recusou (e-mail, telefone ou falha ao gravar). O aviso fica até a próxima tentativa.
+                const data = await response.json().catch(() => null);
+                setErrorMessage(data?.error || '');
+                setStatus('error');
             }
         } catch (error) {
             console.error('Erro ao enviar:', error);
+            setErrorMessage('');
             setStatus('error');
-            setTimeout(() => setStatus('idle'), 3000);
         }
     };
 
@@ -242,7 +246,7 @@ export default function HeroSection() {
                                     </div>
 
                                     {status === 'error' && (
-                                        <p className="text-red-400 text-sm text-center">Erro ao enviar. Tente novamente.</p>
+                                        <p role="alert" className="text-red-400 text-sm text-center">{errorMessage || 'Erro ao enviar. Tente novamente.'}</p>
                                     )}
 
                                     <Button
