@@ -128,7 +128,7 @@ export function ResultsView({ results, interpretation, contact }: ResultsViewPro
         >
           Agendar Diagnóstico Estratégico
         </a>
-        <p className="text-xs mt-4" style={{ color: '#374151' }}>
+        <p data-clarity-mask="true" className="text-xs mt-4" style={{ color: '#374151' }}>
           Diagnóstico de {contact.name} — {contact.empresa}
         </p>
       </div>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
-import { useSearchParams } from 'next/navigation';
 import { calculateDiagnosticoResults, getInterpretation, isSectorComplete, SECTORS } from './diagnostico-engine-v2';
+import { clearHomeContact, readHomeContact } from '../../../lib/home-contact';
 import { validateEmail, validateWhatsApp } from '../../../lib/validation';
 import type { AnswersMap, DiagnosticoFormData, NotApplicableMap, NotesMap } from '../types';
 
@@ -40,13 +40,10 @@ type UseDiagnosticoWizardParams = {
 };
 
 export function useDiagnosticoWizard({ step, setStep }: UseDiagnosticoWizardParams) {
-  const searchParams = useSearchParams();
-  const prefillName = searchParams.get('name') || '';
-  const prefillEmail = searchParams.get('email') || '';
-  const prefillWhatsapp = searchParams.get('whatsapp') || '';
-  const hasPrefilledData = Boolean(prefillName && prefillEmail && prefillWhatsapp);
+  const [homeContact] = useState(readHomeContact);
+  const hasPrefilledData = homeContact !== null;
 
-  const [contact, setContact] = useState<DiagnosticoFormData>({ ...EMPTY_FORM, name: prefillName, email: prefillEmail, whatsapp: prefillWhatsapp });
+  const [contact, setContact] = useState<DiagnosticoFormData>({ ...EMPTY_FORM, ...homeContact });
   const [cnpjData, setCnpjData] = useState<Record<string, unknown> | null>(null);
   const [cnpjLoading, setCnpjLoading] = useState(false);
   const [cnpjError, setCnpjError] = useState('');
@@ -176,6 +173,7 @@ export function useDiagnosticoWizard({ step, setStep }: UseDiagnosticoWizardPara
         throw new Error(errorData.error || 'Erro ao salvar diagnóstico');
       }
       setSubmitted(true);
+      clearHomeContact();
       try {
         sessionStorage.removeItem(STORAGE_KEY);
       } catch {

@@ -148,6 +148,7 @@ export function StepCompanyDetails({
 
           {cnpj && (
             <motion.div
+              data-clarity-mask="true"
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               className="mt-3 rounded-xl p-4 space-y-1"

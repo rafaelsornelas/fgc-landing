@@ -100,7 +100,7 @@ export function ResultsView({ results, interpretation, contact }: ResultsViewPro
           <Calendar className="w-5 h-5" />
           Agendar Diagnóstico Estratégico
         </a>
-        <p className="text-slate-600 text-xs mt-2">Diagnóstico realizado por {contact.name} — {contact.empresa}</p>
+        <p data-clarity-mask="true" className="text-slate-600 text-xs mt-2">Diagnóstico realizado por {contact.name} — {contact.empresa}</p>
       </div>
     </div>
   );
