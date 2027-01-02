@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { BarChart3, Building2, Mail, Phone, User } from 'lucide-react';
+import { BarChart3, Mail, Phone, User } from 'lucide-react';
 import type { ContactData } from '../types';
 
 type StepContactInfoProps = {
@@ -43,8 +43,10 @@ export function StepContactInfo({ contact, onChange, maskWhatsApp }: StepContact
             value={contact.email}
             onChange={(event) => onChange('email', event.target.value)}
             placeholder="seu@email.com"
-            className="w-full bg-slate-800/60 border border-slate-700 text-white rounded-xl px-4 py-3 placeholder:text-slate-600 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/30"
+            pattern="[^\s@]+@[^\s@]+\.[^\s@]+"
+            className="peer w-full bg-slate-800/60 border border-slate-700 text-white rounded-xl px-4 py-3 placeholder:text-slate-600 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/30"
           />
+          <p className="hidden peer-[:user-invalid]:block text-red-400 text-xs mt-2">Escreva o e-mail completo, como nome@empresa.com.br.</p>
         </div>
         <div>
           <label className="block text-sm text-slate-400 mb-2"><Phone className="w-4 h-4 inline mr-1" />WhatsApp</label>
@@ -54,18 +56,10 @@ export function StepContactInfo({ contact, onChange, maskWhatsApp }: StepContact
             onChange={(event) => onChange('whatsapp', maskWhatsApp(event.target.value))}
             placeholder="(31) 99999-9999"
             maxLength={15}
-            className="w-full bg-slate-800/60 border border-slate-700 text-white rounded-xl px-4 py-3 placeholder:text-slate-600 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/30"
+            pattern=".{14,}"
+            className="peer w-full bg-slate-800/60 border border-slate-700 text-white rounded-xl px-4 py-3 placeholder:text-slate-600 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/30"
           />
-        </div>
-        <div>
-          <label className="block text-sm text-slate-400 mb-2"><Building2 className="w-4 h-4 inline mr-1" />Empresa</label>
-          <input
-            type="text"
-            value={contact.empresa}
-            onChange={(event) => onChange('empresa', event.target.value)}
-            placeholder="Nome da empresa"
-            className="w-full bg-slate-800/60 border border-slate-700 text-white rounded-xl px-4 py-3 placeholder:text-slate-600 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/30"
-          />
+          <p className="hidden peer-[:user-invalid]:block text-red-400 text-xs mt-2">Escreva o número completo, com DDD.</p>
         </div>
       </div>
     </motion.div>

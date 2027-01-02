@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { calculateDiagnosticoResults, getInterpretation, isSectorComplete, SECTORS } from './diagnostico-engine';
+import { validateEmail, validateWhatsApp } from '../../../lib/validation';
 import type { AnswersMap, DiagnosticoFormData, NotesMap } from '../types';
 
 const STORAGE_KEY = 'fgc_diagnostico_rascunho';
@@ -86,8 +87,9 @@ export function useDiagnosticoWizard({ step, setStep }: UseDiagnosticoWizardPara
   const totalSteps = SECTORS.length + 3;
 
   const canGoNext = useMemo(() => {
-    if (step === 0) return Boolean(contact.name && contact.email && contact.whatsapp && contact.empresa);
-    if (step === 1) return Boolean(contact.cargo && contact.colaboradores && contact.faturamento);
+    if (step === 0) return contact.name.trim().length >= 2 && validateEmail(contact.email.trim()) && validateWhatsApp(contact.whatsapp);
+    // Quem vem da página inicial pula a etapa 0: a empresa, que a rota exige, tem de ser pedida aqui.
+    if (step === 1) return Boolean(contact.empresa.trim().length >= 2 && contact.cargo && contact.colaboradores && contact.faturamento);
     if (step >= 2 && step <= SECTORS.length + 1) return isSectorComplete(step - 2, answers);
     return true;
   }, [answers, contact, step]);

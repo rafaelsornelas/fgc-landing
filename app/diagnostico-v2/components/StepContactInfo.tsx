@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Building2, Mail, Phone, User } from 'lucide-react';
+import { Mail, Phone, User } from 'lucide-react';
 import type { ContactData } from '../types';
 
 type StepContactInfoProps = {
@@ -38,10 +38,9 @@ export function StepContactInfo({ contact, onChange, maskWhatsApp }: StepContact
       <div className="max-w-md mx-auto space-y-4">
         {[
           { field: 'name' as const, label: 'Seu Nome', icon: User, placeholder: 'Nome completo', type: 'text' },
-          { field: 'email' as const, label: 'E-mail', icon: Mail, placeholder: 'seu@email.com', type: 'email' },
-          { field: 'whatsapp' as const, label: 'WhatsApp', icon: Phone, placeholder: '(31) 99999-9999', type: 'tel', maxLength: 15 },
-          { field: 'empresa' as const, label: 'Empresa', icon: Building2, placeholder: 'Nome da empresa', type: 'text' },
-        ].map(({ field, label, icon: Icon, placeholder, type, maxLength }) => (
+          { field: 'email' as const, label: 'E-mail', icon: Mail, placeholder: 'seu@email.com', type: 'email', pattern: '[^\\s@]+@[^\\s@]+\\.[^\\s@]+', aviso: 'Escreva o e-mail completo, como nome@empresa.com.br.' },
+          { field: 'whatsapp' as const, label: 'WhatsApp', icon: Phone, placeholder: '(31) 99999-9999', type: 'tel', maxLength: 15, pattern: '.{14,}', aviso: 'Escreva o número completo, com DDD.' },
+        ].map(({ field, label, icon: Icon, placeholder, type, maxLength, pattern, aviso }) => (
           <div key={field}>
             <label className="flex items-center gap-1.5 text-xs font-medium mb-2 uppercase tracking-wide" style={{ color: '#94a3b8' }}>
               <Icon className="w-3.5 h-3.5" />
@@ -53,11 +52,13 @@ export function StepContactInfo({ contact, onChange, maskWhatsApp }: StepContact
               onChange={(e) => onChange(field, field === 'whatsapp' ? maskWhatsApp(e.target.value) : e.target.value)}
               placeholder={placeholder}
               maxLength={maxLength}
-              className={inputClass}
+              pattern={pattern}
+              className={`peer ${inputClass}`}
               style={inputStyle}
               onFocus={(e) => { e.currentTarget.style.borderColor = 'rgba(245,158,11,0.5)'; e.currentTarget.style.background = 'rgba(245,158,11,0.04)'; }}
               onBlur={(e) => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'; e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; }}
             />
+            {aviso && <p className="hidden peer-[:user-invalid]:block text-red-400 text-xs mt-2">{aviso}</p>}
           </div>
         ))}
       </div>

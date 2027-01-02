@@ -103,14 +103,7 @@ export async function readJsonBody(request: Request, maxBytes: number): Promise<
     return { ok: false, status: 400, error: 'Dados inválidos' };
 }
 
-export function validateEmail(email: string): boolean {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
-
-export function validateWhatsApp(phone: string): boolean {
-    const cleaned = phone.replace(/\D/g, '');
-    return cleaned.length >= 10 && cleaned.length <= 13;
-}
+export { validateEmail, validateWhatsApp } from './validation';
 
 export function sanitize(str: string, maxLen = 200): string {
     return str.trim().slice(0, maxLen);

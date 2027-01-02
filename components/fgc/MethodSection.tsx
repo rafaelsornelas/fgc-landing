@@ -4,6 +4,8 @@ import { motion } from 'framer-motion';
 import { Lightbulb, Rocket, Building2 } from 'lucide-react';
 
 export default function MethodSection() {
+    const whatsappMessage = encodeURIComponent('Olá! Vim pelo site da FGC Expertise e gostaria de agendar a consultoria gratuita.');
+
     const methodSteps = [
         {
             icon: Lightbulb,
@@ -102,7 +104,7 @@ export default function MethodSection() {
                         Pronto para transformar sua gestão?
                     </p>
                     <a
-                        href="https://chat.rafaelornelas.cloud/fgcexpertise"
+                        href={`https://wa.me/5531998760724?text=${whatsappMessage}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 text-amber-500 font-medium hover:text-amber-400 transition-colors cursor-pointer"

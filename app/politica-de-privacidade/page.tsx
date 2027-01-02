@@ -80,10 +80,6 @@ export default function PoliticaDePrivacidade() {
                                     <td className="py-2">Microsoft Clarity</td>
                                     <td className="py-2">Mapas de calor e gravação de sessões (anonimizadas)</td>
                                 </tr>
-                                <tr>
-                                    <td className="py-2">Typebot</td>
-                                    <td className="py-2">Chatbot para atendimento automatizado</td>
-                                </tr>
                             </tbody>
                         </table>
                     </div>

@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { XCircle, ArrowRight } from 'lucide-react';
 import { Button } from "@/components/ui/button";
@@ -105,11 +106,13 @@ export default function PainPointsSection() {
                         </div>
 
                         <Button
+                            asChild
                             className="h-14 px-8 bg-slate-900 hover:bg-slate-800 text-white rounded-xl group"
-                            onClick={() => window.open('https://chat.rafaelornelas.cloud/fgcexpertise', '_blank')}
                         >
-                            Quero meu planejamento 360º
-                            <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+                            <Link href="/diagnostico">
+                                Quero meu planejamento 360º
+                                <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+                            </Link>
                         </Button>
                     </motion.div>
                 </div>
