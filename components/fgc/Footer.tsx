@@ -104,8 +104,8 @@ export default function Footer() {
                     </div>
                 </div>
 
-                {/* Bottom Bar */}
-                <div className="py-6 flex flex-col md:flex-row justify-between items-center gap-4">
+                {/* Bottom Bar: no celular, termina acima do botão do WhatsApp */}
+                <div className="pt-6 pb-24 md:pb-6 flex flex-col md:flex-row justify-between items-center gap-4">
                     <div className="text-slate-500 text-sm">
                         <p>Foco Gestão Corporativa LTDA</p>
                         <p>CNPJ: 57.965.476/0001-84</p>
