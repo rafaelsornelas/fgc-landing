@@ -3,13 +3,13 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Cookie, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { getCookieChoice, saveCookieChoice } from '@/lib/cookie-consent';
 
 export default function CookieBanner() {
     const [visible, setVisible] = useState(false);
 
     useEffect(() => {
-        const consent = localStorage.getItem('fgc-cookie-consent');
-        if (!consent) {
+        if (!getCookieChoice()) {
             // Show after a short delay so it doesn't compete with initial load
             const timer = setTimeout(() => setVisible(true), 3000);
             return () => clearTimeout(timer);
@@ -17,17 +17,13 @@ export default function CookieBanner() {
     }, []);
 
     const handleAccept = () => {
-        localStorage.setItem('fgc-cookie-consent', 'accepted');
+        saveCookieChoice('accepted');
         setVisible(false);
     };
 
     const handleDecline = () => {
-        localStorage.setItem('fgc-cookie-consent', 'declined');
+        saveCookieChoice('declined');
         setVisible(false);
-        // Optionally disable analytics here
-        if (typeof window !== 'undefined') {
-            (window as any)['ga-disable-G-JCH294WZL4'] = true;
-        }
     };
 
     return (
