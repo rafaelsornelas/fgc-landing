@@ -2,6 +2,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Instagram, Facebook, Linkedin, Mail, Phone, MapPin } from 'lucide-react';
+import CookiePreferencesButton from '@/components/fgc/CookiePreferencesButton';
 
 export default function Footer() {
     const socialLinks = [
@@ -103,18 +104,22 @@ export default function Footer() {
                     </div>
                 </div>
 
-                {/* Bottom Bar */}
-                <div className="py-6 flex flex-col md:flex-row justify-between items-center gap-4">
+                {/* Bottom Bar: no celular, termina acima do botão do WhatsApp */}
+                <div className="pt-6 pb-24 md:pb-6 flex flex-col md:flex-row justify-between items-center gap-4">
                     <div className="text-slate-500 text-sm">
                         <p>Foco Gestão Corporativa LTDA</p>
                         <p>CNPJ: 57.965.476/0001-84</p>
                     </div>
-                    <div className="flex items-center gap-4 text-slate-500 text-sm">
+                    <div className="flex flex-wrap items-center justify-center gap-x-3 md:gap-x-4 gap-y-2 text-slate-500 text-sm">
                         <a href="/politica-de-privacidade" className="hover:text-amber-500 transition-colors">
                             Política de Privacidade
                         </a>
                         <span>•</span>
-                        <p>© {new Date().getFullYear()} FGC Expertise. Todos os direitos reservados.</p>
+                        <CookiePreferencesButton className="hover:text-amber-500 transition-colors">
+                            Preferências de cookies
+                        </CookiePreferencesButton>
+                        <span className="hidden md:inline">•</span>
+                        <p className="text-center">© {new Date().getFullYear()} FGC Expertise. Todos os direitos reservados.</p>
                     </div>
                 </div>
             </div>
